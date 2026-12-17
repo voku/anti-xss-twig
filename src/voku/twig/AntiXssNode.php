@@ -6,7 +6,6 @@ namespace voku\twig;
 
 use Twig\Attribute\YieldReady;
 use Twig\Compiler;
-use Twig\Node\CaptureNode;
 use Twig\Node\Node;
 
 /**
@@ -25,27 +24,28 @@ class AntiXssNode extends Node
    */
   public function __construct(array $nodes = [], array $attributes = [], int $lineno = 0)
   {
-    if (isset($nodes['body']) && !$nodes['body'] instanceof CaptureNode) {
-      $nodes['body'] = new CaptureNode($nodes['body'], $lineno);
-    }
-    if (isset($nodes['body'])) {
-      // compile the capture as a plain string assignment
-      $nodes['body']->setAttribute('raw', true);
-    }
-
     parent::__construct($nodes, $attributes, $lineno);
   }
 
   /** @noinspection PhpMissingParentCallCommonInspection */
   public function compile(Compiler $compiler): void
   {
+    $useYield = $compiler->getEnvironment()->useYield();
     $varName = $compiler->getVarName();
 
+    // Like Twig's CaptureNode, but "$macros" is passed by reference, so a macro imported inside the tag
+    // stays callable after "end_xss_clean" (as with the ob_start() / echo code before Twig 3.9).
     $compiler
         ->addDebugInfo($this)
         ->write('$' . $varName . ' = ')
+        ->raw($useYield ? "implode('', iterator_to_array(" : '\\Twig\\Extension\\CoreExtension::captureOutput(')
+        ->raw("(function () use (&\$context, &\$macros, \$blocks) {\n")
+        ->indent()
         ->subcompile($this->getNode('body'))
-        ->raw("\n")
+        ->write("return; yield;\n")
+        ->outdent()
+        ->write('})()')
+        ->raw($useYield ? ", false));\n" : ");\n")
         ->write('yield $this->env->getExtension(\'' . AntiXssExtension::class . '\')->xss_clean($' . $varName . ');' . "\n");
   }
 }

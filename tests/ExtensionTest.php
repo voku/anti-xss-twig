@@ -148,4 +148,21 @@ class ExtensionTest extends \PHPUnit\Framework\TestCase
     static::assertSame('<p >1&lt;i&gt;i&lt;/i&gt;</p><p >2&lt;i&gt;i&lt;/i&gt;</p>', $html);
     static::assertSame([], $deprecations);
   }
+
+  #[DataProvider('useYieldProvider')]
+  public function testMacroImportedInsideTagStaysCallable(bool $useYield): void
+  {
+    $templates = [
+        'macros.twig' => '{% macro hello() %}<b>hi</b>{% endmacro %}',
+        'in block'    => "{% block content %}{% xss_clean %}{% import 'macros.twig' as m %}{% end_xss_clean %}{{ m.hello() }}{% endblock %}",
+        'top level'   => "{% xss_clean %}{% import 'macros.twig' as m %}{% end_xss_clean %}{{ m.hello() }}",
+        'outside'     => "{% import 'macros.twig' as m %}{% block content %}{% xss_clean %}{{ m.hello() }}{% end_xss_clean %}{% endblock %}",
+    ];
+    $twig = new Environment(new ArrayLoader($templates), ['use_yield' => $useYield]);
+    $twig->addExtension(new AntiXssExtension(new AntiXSS()));
+
+    static::assertSame('<b>hi</b>', $twig->render('in block'));
+    static::assertSame('<b>hi</b>', $twig->render('top level'));
+    static::assertSame('<b>hi</b>', $twig->render('outside'));
+  }
 }
