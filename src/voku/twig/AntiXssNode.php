@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace voku\twig;
 
+use Twig\Attribute\YieldReady;
 use Twig\Compiler;
 use Twig\Node\Node;
 
 /**
  * Class AntiXssNode
+ *
+ * Compiles `{% xss_clean %}...{% end_xss_clean %}`: captures the output of the body and yields it cleaned by AntiXSS.
  */
+#[YieldReady]
 class AntiXssNode extends Node
 {
   /**
@@ -18,19 +22,30 @@ class AntiXssNode extends Node
    * @param array<string, Node> $nodes
    * @param array<string, mixed> $attributes
    */
-  public function __construct(array $nodes = [], array $attributes = [], int $lineno = 0, ?string $tag = null)
+  public function __construct(array $nodes = [], array $attributes = [], int $lineno = 0)
   {
-    parent::__construct($nodes, $attributes, $lineno, $tag);
+    parent::__construct($nodes, $attributes, $lineno);
   }
 
   /** @noinspection PhpMissingParentCallCommonInspection */
   public function compile(Compiler $compiler): void
   {
+    $useYield = $compiler->getEnvironment()->useYield();
+    $varName = $compiler->getVarName();
+
+    // Like Twig's CaptureNode, but "$macros" is passed by reference, so a macro imported inside the tag
+    // stays callable after "end_xss_clean" (as with the ob_start() / echo code before Twig 3.9).
     $compiler
         ->addDebugInfo($this)
-        ->write("ob_start();\n")
+        ->write('$' . $varName . ' = ')
+        ->raw($useYield ? "implode('', iterator_to_array(" : '\\Twig\\Extension\\CoreExtension::captureOutput(')
+        ->raw("(function () use (&\$context, &\$macros, \$blocks) {\n")
+        ->indent()
         ->subcompile($this->getNode('body'))
-        ->write('$extension = $this->env->getExtension(\'' . AntiXssExtension::class . '\');' . "\n")
-        ->write('echo $extension->xss_clean(ob_get_clean());' . "\n");
+        ->write("return; yield;\n")
+        ->outdent()
+        ->write('})()')
+        ->raw($useYield ? ", false));\n" : ");\n")
+        ->write('yield $this->env->getExtension(\'' . AntiXssExtension::class . '\')->xss_clean($' . $varName . ');' . "\n");
   }
 }
