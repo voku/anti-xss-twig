@@ -32,6 +32,6 @@ class AntiXssTokenParser extends AbstractTokenParser
     $stream->expect(Token::BLOCK_END_TYPE);
     $nodes = ['body' => $body];
 
-    return new AntiXssNode($nodes, [], $lineNumber, $this->getTag());
+    return new AntiXssNode($nodes, [], $lineNumber);
   }
 }
