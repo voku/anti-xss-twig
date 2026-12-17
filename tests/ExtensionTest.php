@@ -111,4 +111,41 @@ class ExtensionTest extends \PHPUnit\Framework\TestCase
 
     static::assertSame($cleanHtml, $twig->render('test', ['input' => $input]));
   }
+
+  /**
+   * @return array<string, array{0: bool}>
+   */
+  public static function useYieldProvider(): array
+  {
+    return [
+        'use_yield off' => [false],
+        'use_yield on'  => [true],
+    ];
+  }
+
+  #[DataProvider('useYieldProvider')]
+  public function testTagCompilesWithoutDeprecations(bool $useYield): void
+  {
+    $template = '{% block content %}{% xss_clean %}{% for i in 1..2 %}<p onmouseover="x()">{{ i }}{{ input }}</p>{% endfor %}{% end_xss_clean %}{% endblock %}';
+    $twig = new Environment(new ArrayLoader(['test' => $template]), ['use_yield' => $useYield]);
+    $twig->addExtension(new AntiXssExtension(new AntiXSS()));
+
+    $deprecations = [];
+    set_error_handler(
+        static function (int $errno, string $errstr) use (&$deprecations): bool {
+          $deprecations[] = $errstr;
+
+          return true;
+        },
+        E_USER_DEPRECATED
+    );
+    try {
+      $html = $twig->render('test', ['input' => '<i>i</i>']);
+    } finally {
+      restore_error_handler();
+    }
+
+    static::assertSame('<p >1&lt;i&gt;i&lt;/i&gt;</p><p >2&lt;i&gt;i&lt;/i&gt;</p>', $html);
+    static::assertSame([], $deprecations);
+  }
 }
