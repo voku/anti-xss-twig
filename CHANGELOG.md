@@ -9,6 +9,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - require AntiXSS v4.2 (`^4.2`), which fixes several XSS-filter bypasses; it empties a quoted `href` / `src` that contains XSS (e.g. `href="(1)"` -> `href=""`), so the expected test outputs changed
 - replace legacy Travis CI / CircleCI setup with GitHub Actions for PHPUnit and PHPStan
 - modernize dependency stack (Twig 3, PHPUnit 11, PHPStan 2, PHP >= 8.2)
+- breaking: the classes extend the namespaced Twig 3 classes (`Twig\Extension\AbstractExtension`, `Twig\Node\Node`, `Twig\TokenParser\AbstractTokenParser`) instead of `Twig_Extension`, `Twig_Node` and `Twig_TokenParser`, and their methods have native parameter and return types, so a subclass that overrides one of them has to declare the same types
+- `AntiXssExtension::xss_clean(?string $html): string` returns `''` for `null` (e.g. `{{ input|xss_clean }}` with `input` set to `null`)
 
 ## [3.0.1] - 2018-10-28
 ### Changed
