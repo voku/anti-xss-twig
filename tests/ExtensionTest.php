@@ -17,8 +17,9 @@ class ExtensionTest extends \PHPUnit\Framework\TestCase
   public static function htmlWithStylesProvider(): array
   {
     $original = '<a style="color: red;" href="' . "\x0java\00script:alert(1)" . '">CLICK<a>';
-    $cleanHtmlTag = '<a style="color: red;" href="(1)">CLICK<a>';
-    $cleanHtml = '<a style="color: red;" href="(1)">CLICK<a>';
+    // anti-xss >= 4.2 empties a quoted href that contains XSS (it kept "(1)" before)
+    $cleanHtmlTag = '<a style="color: red;" href="">CLICK<a>';
+    $cleanHtml = '<a style="color: red;" href="">CLICK<a>';
 
     $testData = [];
     $testMethods = [
@@ -45,7 +46,7 @@ class ExtensionTest extends \PHPUnit\Framework\TestCase
   {
     $originalTag = '<a style="color: red;" href="' . "\x0java\0script:alert(1)" . '">CLICK<a><p>lall</p> \'Hello, i try to <script>alert(\'Hack\');</script> your site" ads="onClick();" 555-666-0606" K696=TobD([!+!]) ody=\"\'';
     $original = '<a style="color: red;" href="\u0001java\u0003script:alert(1)\">CLICK<a>';
-    $cleanHtmlTag = '<a  href="(1)">CLICK<a><p>lall</p> \'Hello, i try to  your site" ads="();" 555-666-0606" K696=TobD([!+!]) ody=\"\'';
+    $cleanHtmlTag = '<a  href="">CLICK<a><p>lall</p> \'Hello, i try to  your site" ads="();" 555-666-0606" K696=TobD([!+!]) ody=\"\'';
     $cleanHtml = '<a  href="">CLICK<a>';
 
     $testData = [];
