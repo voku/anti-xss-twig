@@ -10,6 +10,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - replace legacy Travis CI / CircleCI setup with GitHub Actions for PHPUnit and PHPStan
 - modernize dependency stack (Twig 3, PHPUnit 11, PHPStan 2, PHP >= 8.2)
 - the `{% xss_clean %}` tag is ready for Twig's `use_yield` option (`#[YieldReady]`) and no longer triggers the Twig 3.9 / 3.12 deprecations (`echo` in a node, `tag` constructor argument)
+- breaking: the classes extend the namespaced Twig 3 classes (`Twig\Extension\AbstractExtension`, `Twig\Node\Node`, `Twig\TokenParser\AbstractTokenParser`) instead of `Twig_Extension`, `Twig_Node` and `Twig_TokenParser`, and their methods have native parameter and return types, so a subclass that overrides one of them has to declare the same types; `AntiXssNode::__construct()` no longer takes the `$tag` argument (`array $nodes = [], array $attributes = [], int $lineno = 0`)
+- `AntiXssExtension::xss_clean(?string $html): string` returns `''` for `null` (e.g. `{{ input|xss_clean }}` with `input` set to `null`)
 
 ## [3.0.1] - 2018-10-28
 ### Changed
