@@ -27,7 +27,7 @@
   "require": {
     "php": "^8.2",
     "twig/twig": "^3.14",
-    "voku/anti-xss": "^4.1.43"
+    "voku/anti-xss": "^4.2"
   },
   "require-dev": {
     "phpstan/phpstan": "^2.1",
