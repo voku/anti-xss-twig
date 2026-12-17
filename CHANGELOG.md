@@ -2,12 +2,13 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
+## [4.0.0] - 2026-12-17
 
 ### Changed
+- breaking: requires PHP >= 8.2 and Twig 3 (`^3.14`); PHP 7 and Twig 1 / 2 are no longer supported
 - require AntiXSS v4.2 (`^4.2`), which fixes several XSS-filter bypasses; it empties a quoted `href` / `src` that contains XSS (e.g. `href="(1)"` -> `href=""`), so the expected test outputs changed
 - replace legacy Travis CI / CircleCI setup with GitHub Actions for PHPUnit and PHPStan
-- modernize dependency stack (Twig 3, PHPUnit 11, PHPStan 2, PHP >= 8.1)
+- modernize dependency stack (Twig 3, PHPUnit 11, PHPStan 2, PHP >= 8.2)
 
 ## [3.0.1] - 2018-10-28
 ### Changed
