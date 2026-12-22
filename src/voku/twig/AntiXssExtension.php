@@ -46,6 +46,16 @@ class AntiXssExtension extends AbstractExtension
     return $this->antiXss->xss_clean($html);
   }
 
+  /**
+   * Escapes only the quotes, so that already cleaned HTML can not end a quoted attribute value.
+   *
+   * @internal used by the compiled templates, see AntiXssNodeVisitor
+   */
+  public static function escapeQuotes(?string $html): string
+  {
+    return \str_replace(['"', "'"], ['&quot;', '&#039;'], (string) $html);
+  }
+
   /** @noinspection PhpMissingParentCallCommonInspection */
   /**
    * @return array<int, TwigFilter>
@@ -65,6 +75,14 @@ class AntiXssExtension extends AbstractExtension
   {
     return [
         new TwigFunction('xss_clean', [$this, 'xss_clean'], $this->options),
+    ];
+  }
+
+  /** @noinspection PhpMissingParentCallCommonInspection */
+  public function getNodeVisitors(): array
+  {
+    return [
+        new AntiXssNodeVisitor(),
     ];
   }
 

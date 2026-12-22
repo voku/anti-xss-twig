@@ -62,6 +62,25 @@ Then use it in your templates:
 $twig->addExtension(new AntiXssExtension($antiXss));
 ```
 
+### Where the output can be used
+
+AntiXSS returns HTML for the text between tags. In a quoted attribute value, the extension also escapes the quotes of
+the output, so that it can not end the value:
+
+```twig
+<p title="{{ input | xss_clean }}">{{ input | xss_clean }}</p>
+```
+
+The extension only sees the HTML of the template itself. If the output of an included template, a macro, an overridden
+block or a `{% set %}` block is used in an attribute value, add Twig's `e` filter there:
+
+```twig
+{{ input | xss_clean | e }}
+```
+
+The output is not safe in unquoted attribute values, in `<script>` and `<style>`, and in attributes that contain
+JavaScript or CSS (e.g. `onclick`, `style`).
+
 Run the test suite with:
 
 ```sh
