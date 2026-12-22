@@ -2,6 +2,11 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- the output of the `xss_clean` filter, function and tag can no longer end a quoted attribute value (e.g. `title="{{ input | xss_clean }}"`) and add other attributes: its quotes are escaped there; the output between tags is unchanged. Clear the Twig cache after the update, if `auto_reload` is off
+
 ## [4.0.0] - 2026-12-17
 
 ### Changed

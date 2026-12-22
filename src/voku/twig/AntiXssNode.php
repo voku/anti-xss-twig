@@ -32,6 +32,8 @@ class AntiXssNode extends Node
   {
     $useYield = $compiler->getEnvironment()->useYield();
     $varName = $compiler->getVarName();
+    // set by AntiXssNodeVisitor, if the tag is used in a quoted attribute value
+    $escapeQuotes = $this->hasAttribute('escape_quotes');
 
     // Like Twig's CaptureNode, but "$macros" is passed by reference, so a macro imported inside the tag
     // stays callable after "end_xss_clean" (as with the ob_start() / echo code before Twig 3.9).
@@ -46,6 +48,9 @@ class AntiXssNode extends Node
         ->outdent()
         ->write('})()')
         ->raw($useYield ? ", false));\n" : ");\n")
-        ->write('yield $this->env->getExtension(\'' . AntiXssExtension::class . '\')->xss_clean($' . $varName . ');' . "\n");
+        ->write('yield ')
+        ->raw($escapeQuotes ? '\\' . AntiXssExtension::class . '::escapeQuotes(' : '')
+        ->raw('$this->env->getExtension(\'' . AntiXssExtension::class . '\')->xss_clean($' . $varName . ')')
+        ->raw($escapeQuotes ? ");\n" : ";\n");
   }
 }
